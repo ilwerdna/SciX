@@ -79,7 +79,7 @@ boxplot.gene.list <- function(tmm, gene.list){
   boxplot.plot
 }
 # Example command
-boxplot.gene.list(tmm, list=gene.list)   # gene.list has to be defined beforehand, and must have more than one gene, otherwise will lead to error
+boxplot.gene.list(tmm, gene.list)   # gene.list has to be defined beforehand, and must have more than one gene, otherwise will lead to error
 
 ### Function to print the pathways identified in GSEA. Result ordered by number of genes in pathway ###
 pathways <- function(ego){
