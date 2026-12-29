@@ -26,7 +26,6 @@ We can then see which files are available in this directory with the dir() comma
 dir()
 ```
 
-
 ### Setting up R
 Only run this once
 ```{r setup, include=FALSE}
@@ -77,29 +76,25 @@ We then print the first five rows of the matrix (which includes all of the colum
 count.matrix <- read.csv('PD.data.csv', 
                          header=T, row.names = 1)
 # print the first five rows and all of the columns
-count.matrix[1:5,]
-# Print the dimensions of this matrix. This tells us we have 58,721 genes and 16 individuals
+count.matrix[1:5, ]
+# Print the dimensions of this matrix. This tells us we have 58, 721 genes and 16 individuals
 dim(count.matrix)
 ```
 
 ### Read in sample metadata
 ```{r echo=FALSE}
-metadata <- unique(read.delim('PD.metadata.txt')[,-1])
+metadata <- unique(read.delim('PD.metadata.txt')[, -1])
 print(metadata)
 ```
 
 ### To make the column names of count.matrix more informative, we use the information in the metadata (individual and condition) to rename the columns in the style control_1 or disease_1 etc. rather than as a string of numbers
 ```{r echo=FALSE}
-count.matrix <- count.matrix[,metadata$individual]
-colnames(count.matrix) <- c(paste(metadata$condition[1:9], 1:9, sep='_'),
+count.matrix <- count.matrix[, metadata$individual]
+colnames(count.matrix) <- c(paste(metadata$condition[1:9], 1:9, sep='_'), 
                         paste(metadata$condition[10:16], 1:7, sep='_'))
 # Print first 5 genes
-count.matrix[1:5,]
+count.matrix[1:5, ]
 ```
-
-
-
-
 
 ### Adding biological sex to the metadata file
 You may have noticed that information about the individuals age and sex is missing from the metadata. By looking at expression of genes on the X and Y chromosomes we can determine the biological sex of these samples. The method to infer sex from gene expression is a little complicated but we can return to this later if you'd like.
@@ -108,7 +103,7 @@ You may have noticed that information about the individuals age and sex is missi
 load('../chrY.Rdata')
 
 # First we infer sex based on expression of female specific XIST gene
-XIST.expression <- unlist(count.matrix[grep('XIST', rownames(count.matrix)),])
+XIST.expression <- unlist(count.matrix[grep('XIST', rownames(count.matrix)), ])
 
 # Filter matrix for XIST and Y chromosome genes then filter and transpose data to have genes on columns and samples on rows
 count.matrix.Y <- count.matrix %>%
@@ -120,7 +115,7 @@ count.matrix.Y <- count.matrix %>%
   data.frame()
 
 # Perform hierarchical clustering to identify groups
-dissimilarity <- dist(count.matrix.Y[,-1], method='euclidean')
+dissimilarity <- dist(count.matrix.Y[, -1], method='euclidean')
 cluster <- hclust(dissimilarity, method = 'centroid')
 plot(cluster)
 cluster.result <- cutree(cluster, k=3)
@@ -131,4 +126,3 @@ metadata$sex <- ifelse(cluster.result == 1, 'F', 'M')
 XIST.expression
 
 ```
-
