@@ -7,7 +7,7 @@ runtime: shiny
 ---
 ### Important Note 
 
-If you have already successfully installed all packages in a previous script such as SciX.Genies.PD.metadata.1.Rmd you do not need to do so again and can start this script from the "Load the packages" section. 
+If you have already successfully installed all packages in a previous script such as SciX.Genies.PD.1.metadata.Rmd you do not need to do so again and can start this script from the "Load the packages" section. 
 
 ### Introduction
 
@@ -29,7 +29,6 @@ We can then see which files are available in this directory with the dir() comma
 ```{r setup, include=FALSE}
 dir()
 ```
-
 
 ### Setting up R
 Only run this once
@@ -81,29 +80,25 @@ We then print the first five rows of the matrix (which includes all of the colum
 count.matrix <- read.csv('PD.data.csv', 
                          header=T, row.names = 1)
 # print the first five rows and all of the columns
-count.matrix[1:5,]
-# Print the dimensions of this matrix. This tells us we have 58,721 genes and 16 individuals
+count.matrix[1:5, ]
+# Print the dimensions of this matrix. This tells us we have 58, 721 genes and 16 individuals
 dim(count.matrix)
 ```
 
 ### Read in sample metadata
 ```{r echo=FALSE}
-metadata <- unique(read.delim('PD.metadata.txt')[,-1])
+metadata <- unique(read.delim('PD.metadata.txt')[, -1])
 print(metadata)
 ```
 
 ### To make the column names of count.matrix more informative, we use the information in the metadata (individual and condition) to rename the columns in the style control_1 or disease_1 etc. rather than as a string of numbers
 ```{r echo=FALSE}
-count.matrix <- count.matrix[,metadata$individual]
-colnames(count.matrix) <- c(paste(metadata$condition[1:9], 1:9, sep='_'),
+count.matrix <- count.matrix[, metadata$individual]
+colnames(count.matrix) <- c(paste(metadata$condition[1:9], 1:9, sep='_'), 
                         paste(metadata$condition[10:16], 1:7, sep='_'))
 # Print first 5 genes
-count.matrix[1:5,]
+count.matrix[1:5, ]
 ```
-
-
-
-
 
 ### Adding biological sex to the metadata file
 You may have noticed that information about the individuals age and sex is missing from the metadata. By looking at expression of genes on the X and Y chromosomes we can determine the biological sex of these samples. The method to infer sex from gene expression is a little complicated but we can return to this later if you'd like.
@@ -112,7 +107,7 @@ You may have noticed that information about the individuals age and sex is missi
 load('../chrY.Rdata')
 
 # First we infer sex based on expression of female specific XIST gene
-XIST.expression <- unlist(count.matrix[grep('XIST', rownames(count.matrix)),])
+XIST.expression <- unlist(count.matrix[grep('XIST', rownames(count.matrix)), ])
 
 # Filter matrix for XIST and Y chromosome genes then filter and transpose data to have genes on columns and samples on rows
 count.matrix.Y <- count.matrix %>%
@@ -124,7 +119,7 @@ count.matrix.Y <- count.matrix %>%
   data.frame()
 
 # Perform hierarchical clustering to identify groups
-dissimilarity <- dist(count.matrix.Y[,-1], method='euclidean')
+dissimilarity <- dist(count.matrix.Y[, -1], method='euclidean')
 cluster <- hclust(dissimilarity, method = 'centroid')
 plot(cluster)
 cluster.result <- cutree(cluster, k=3)
@@ -136,18 +131,16 @@ XIST.expression
 
 ```
 
-
-
 # Differential expression analysis with edgeR likelihood ratio test
-We will perform a statistical test to determine which genes are different between our conditions. For this, we will use the likelihood ratio test which takes models from each condition and compares them.
-We then make our disease samples the reference group. This tells us the difference in gene expression in relation to our disease group. For example, a gene with a positive (+) logFC is upregulated in disease and a negative (-) logFC is downregulated in disease.
-We then filter out lowly expressed genes, normalise the expression values and perform the test.
+We first filter out lowly expressed genes, and normalise the expression values before performing the differential expression analysis.
+We then perform a statistical test to determine which genes are different between our conditions. For this, we will use the likelihood ratio test which takes models from each condition and compares them.
+Since we have set the disease samples as the reference group, this tells us the difference in gene expression in relation to our disease group. For example, a gene with a positive (+) logFC is upregulated in disease and a negative (-) logFC is downregulated in disease.
 To visualise our results, we create plots to show differentially expressed genes.
 
 ```{r echo=FALSE}
 # Create a dataframe containing all of the required information
-targets = data.frame(group = gsub('_[0-9]+', '', metadata$condition),
-                    sex = metadata$sex,
+targets = data.frame(group = gsub('_[0-9]+', '', metadata$condition), 
+                    sex = metadata$sex, 
                     age = metadata$age)
 # Create the model which considers the sex, age and condition in the analysis
 design <- model.matrix(~0+sex+age+group, data=targets)
@@ -156,7 +149,7 @@ y = DGEList(counts = count.matrix, group = targets$group)
 y$samples$group <- factor(y$samples$group, levels=c('disease', 'control'))
 # Filter lowly expressed genes
 keep <- filterByExpr(y)
-y <- y[keep, ,keep.lib.sizes=FALSE]
+y <- y[keep, , keep.lib.sizes=FALSE]
 # Normalise the data to remove between sample differences
 y <- calcNormFactors(y, method = "TMM")
 # Transform data into a counts per million value
@@ -177,9 +170,9 @@ print(summary(decideTests(lrt)))
 lrt <- as.data.frame(lrt)
 lrt$FDR <- qvalue(lrt$PValue)$qvalues
 gene <- gsub('ENSG[0-9]+.[0-9]+\\|', '', rownames(lrt))
-lrt <- cbind(gene,lrt)
+lrt <- cbind(gene, lrt)
 # Top 10 differentially expressed genes
-lrt[order(lrt$FDR),][1:10,]
+lrt[order(lrt$FDR), ][1:10, ]
 
 # MDS plot
 mds <- plotMDS(y, top=1000, plot=F)
@@ -201,7 +194,7 @@ write.table(lrt, row.names = F, sep = "\t", 'edgeR-LRT.PD.txt')
 ```
 
 ## Displaying results in volcano plot
-This plot displays the log fold-change and false dicovery rate for each gene. You can select the number of genes to label with the **n.genes** variable below.
+This plot displays the log2 fold change and false discovery rate for each gene. You can select the number of genes to label with the **n.genes** variable below.
 ```{r echo=FALSE}
 n.genes = 20
 
@@ -209,14 +202,14 @@ threshold <- lrt$FDR < 0.05 & abs(lrt$logFC) > 0.5
 lrt$threshold <- threshold
 
 # Order on FDR
-ordered <- lrt[order(lrt$FDR),]
+ordered <- lrt[order(lrt$FDR), ]
 volcano.plot <- ggplot(lrt) +
   geom_point(aes(x=logFC, y=-log10(FDR), colour=threshold)) +
   geom_text_repel(data=head(ordered, n.genes), aes(x=logFC, y=-log10(FDR), label=gene)) +
   ggtitle("Volcano Plot: Parkinson's Disease") +
   xlab("log2 fold change") +
   ylab("-log10 FDR") +
-  theme(plot.title = element_text(size = rel(1.5), hjust = 0.5),
+  theme(plot.title = element_text(size = rel(1.5), hjust = 0.5), 
         axis.title = element_text(size = rel(1.25))) +
   scale_color_discrete(name = "DEG")
 volcano.plot
