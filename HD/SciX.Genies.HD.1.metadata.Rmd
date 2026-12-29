@@ -26,7 +26,6 @@ We can then see which files are available in this directory with the dir() comma
 dir()
 ```
 
-
 ### Setting up R
 Only run this once
 ```{r setup, include=FALSE}
@@ -69,7 +68,6 @@ library(statmod, verbose=F)
 library(pheatmap, verbose=F)
 ```
 
-
 ### Read in RNA sequencing count matrix. This is the data that we will be using for this experiment
 The read.csv command allows us to load a comma separated file into R. This file contains data in the form of a matrix (a grid of numbers). The "header" option is set to "T" which means that the first row of the file contains the names of the columns. The "row.names" option is set to "1" which means that the first column of the file containing the gene names is used to name each row.
 We then print the first five rows of the matrix (which includes all of the columns) to the screen. It also prints the dimensions of the matrix, which tells us the number of rows (genes) and columns (individuals) in the matrix.
@@ -78,11 +76,10 @@ We then print the first five rows of the matrix (which includes all of the colum
 count.matrix <- read.csv('HD.data.csv', 
                          header=T, row.names = 1)
 # print the first five rows and all of the columns
-count.matrix[1:5,]
-# Print the dimensions of this matrix. This tells us we have 58,721 genes and 13 individuals
+count.matrix[1:5, ]
+# Print the dimensions of this matrix. This tells us we have 58, 721 genes and 13 individuals
 dim(count.matrix)
 ```
-
 
 ### Read in sample metadata. This contains basic information about each sample.
 The read.delim() command is similar to the read.csv() command but is more flexible because we can read in files which use tabs '\t' which separate the columns. Here we replace the sample accession number with a more informative sample ID.
@@ -92,7 +89,7 @@ print(metadata)
 
 colnames(count.matrix) <- metadata$condition
 # Print first 5 genes
-print(count.matrix[1:5,])
+print(count.matrix[1:5, ])
 ```
 
 ### Adding biological sex to the metadata file
@@ -102,7 +99,7 @@ You may have noticed that information about the individuals age and sex is missi
 load('../chrY.Rdata')
 
 # First we infer sex based on expression of female specific XIST gene
-XIST.expression <- unlist(count.matrix[grep('XIST', rownames(count.matrix)),])
+XIST.expression <- unlist(count.matrix[grep('XIST', rownames(count.matrix)), ])
 
 # Filter matrix for XIST and Y chromosome genes then filter and transpose data to have genes on columns and samples on rows
 count.matrix.Y <- count.matrix %>%
@@ -114,7 +111,7 @@ count.matrix.Y <- count.matrix %>%
   data.frame()
 
 # Perform hierarchical clustering to identify groups
-dissimilarity <- dist(count.matrix.Y[,-1], method='euclidean')
+dissimilarity <- dist(count.matrix.Y[, -1], method='euclidean')
 cluster <- hclust(dissimilarity, method = 'centroid')
 plot(cluster)
 cluster.result <- cutree(cluster, k=5)
