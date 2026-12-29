@@ -1,10 +1,14 @@
 ---
-title: 'AD Metadata'
+title: 'AD Over-Representation Analysis'
 author: "Lachlan Gray"
 date: "19/06/2022"
 output: html_document
 runtime: shiny
 ---
+### Important Note 
+
+If you have already successfully installed all packages in a previous script such as SciX.Genies.AD.metadata.1.Rmd you do not need to do so again and can start this script from the "Load the packages section. 
+
 ### Introduction
 
 This file is an Rmarkdown file. Upon successfully installed R and RStudio you should be able to follow the instructions below. If you run into errors please flag on the GitHub page or search the error in Google.
@@ -25,7 +29,6 @@ We can then see which files are available in this directory with the dir() comma
 ```{r setup, include=FALSE}
 dir()
 ```
-
 
 ### Setting up R
 Only run this once
@@ -77,23 +80,23 @@ We then print the first five rows of the matrix (which includes all of the colum
 count.matrix <- read.csv('AD.data.csv', 
                          header=T, row.names = 1)
 # print the first five rows and all of the columns
-count.matrix[1:5,]
-# Print the dimensions of this matrix. This tells us we have 58,721 genes and 30 individuals
+count.matrix[1:5, ]
+# Print the dimensions of this matrix. This tells us we have 58, 721 genes and 30 individuals
 dim(count.matrix)
 ```
 
 ### Read in sample metadata
 ```{r echo=FALSE}
 metadata <- read.delim('AD.metadata.txt')
-metadata <- metadata[order(metadata$condition),]
+metadata <- metadata[order(metadata$condition), ]
 table(metadata$condition)
 ```
 
 ### To make the column names of count.matrix more informative, we use the information in the metadata (individual and condition) to rename the columns in the style control_1 or disease_1 etc. rather than as a string of numbers
 ```{r echo=FALSE}
-count.matrix <- count.matrix[,metadata$run]
-colnames(count.matrix) <- c(paste(metadata$condition[1:12], 1:12, sep='_'),
-                            paste(metadata$condition[13:22], 1:10, sep='_'),
+count.matrix <- count.matrix[, metadata$run]
+colnames(count.matrix) <- c(paste(metadata$condition[1:12], 1:12, sep='_'), 
+                            paste(metadata$condition[13:22], 1:10, sep='_'), 
                             paste(metadata$condition[23:30], 1:8, sep='_'))
 ```
 
@@ -104,7 +107,7 @@ You may have noticed that information about the individuals age and sex is missi
 load('../chrY.Rdata')
 
 # First we infer sex based on expression of female specific XIST gene
-XIST.expression <- unlist(count.matrix[grep('XIST', rownames(count.matrix)),])
+XIST.expression <- unlist(count.matrix[grep('XIST', rownames(count.matrix)), ])
 
 # Filter matrix for XIST and Y chromosome genes then filter and transpose data to have genes on columns and samples on rows
 count.matrix.Y <- count.matrix %>%
@@ -116,7 +119,7 @@ count.matrix.Y <- count.matrix %>%
   data.frame()
 
 # Perform hierarchical clustering to identify groups
-dissimilarity <- dist(count.matrix.Y[,-1], method='euclidean')
+dissimilarity <- dist(count.matrix.Y[, -1], method='euclidean')
 cluster <- hclust(dissimilarity, method = 'centroid')
 plot(cluster)
 cluster.result <- cutree(cluster, k=2)
@@ -128,7 +131,3 @@ print(metadata)
 XIST.expression
 
 ```
-
-
-
-
